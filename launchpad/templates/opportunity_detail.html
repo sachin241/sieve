@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="card detail-card">
+    <div class="detail-header">
+      <div>
+        <h1>{{ opportunity.company }}</h1>
+        <p class="muted">{{ opportunity.role }}</p>
+      </div>
+      <span class="badge badge-{{ opportunity.severity }}">
+        {{ opportunity.days_left }} days left
+      </span>
+    </div>
+
+    <div class="detail-grid">
+      <div>
+        <h3>Eligibility</h3>
+        <p>{{ opportunity.eligibility|default:"Not specified" }}</p>
+      </div>
+      <div>
+        <h3>Deadline</h3>
+        <p>{{ opportunity.deadline }}</p>
+      </div>
+      <div>
+        <h3>Application Link</h3>
+        {% if opportunity.link %}
+          <a class="link" href="{{ opportunity.link }}" target="_blank" rel="noopener noreferrer">
+            {{ opportunity.link }}
+          </a>
+        {% else %}
+          <span class="muted">N/A</span>
+        {% endif %}
+      </div>
+      <div>
+        <h3>Created At</h3>
+        <p>{{ opportunity.created_at }}</p>
+      </div>
+    </div>
+
+    <div class="detail-actions">
+      <a class="btn ghost" href="{% url 'dashboard' %}">Back to Dashboard</a>
+    </div>
+  </section>
+{% endblock %}

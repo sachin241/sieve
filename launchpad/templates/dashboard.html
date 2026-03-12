@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="hero">
+    <div>
+      <h1>Opportunity Dashboard</h1>
+      <p>Track internships and jobs from WhatsApp, emails, or manual inputs.</p>
+    </div>
+    <div class="hero-actions">
+      <a class="btn" href="{% url 'add_opportunity' %}">Add New</a>
+    </div>
+  </section>
+
+  <section class="filters card">
+    <form method="get" class="filter-grid">
+      <div>
+        <label for="company">Company</label>
+        <input id="company" name="company" type="text" value="{{ filters.company }}" />
+      </div>
+      <div>
+        <label for="role">Role</label>
+        <input id="role" name="role" type="text" value="{{ filters.role }}" />
+      </div>
+      <div>
+        <label for="deadline">Deadline</label>
+        <input id="deadline" name="deadline" type="date" value="{{ filters.deadline }}" />
+      </div>
+      <div class="filter-actions">
+        <button class="btn" type="submit">Filter</button>
+        <a class="btn ghost" href="{% url 'dashboard' %}">Clear</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="table-toolbar">
+      <div>
+        <strong>{{ opportunities|length }}</strong> opportunities
+      </div>
+      <div>
+        <input id="searchInput" type="text" placeholder="Search company or role..." />
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="opportunity-table" id="opportunityTable">
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Role</th>
+            <th>Eligibility</th>
+            <th>Deadline</th>
+            <th>Apply Link</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for opp in opportunities %}
+            <tr
+              data-company="{{ opp.company|lower }}"
+              data-role="{{ opp.role|lower }}"
+              data-deadline="{{ opp.deadline }}"
+            >
+              <td>
+                <a class="link" href="{% url 'opportunity_detail' opp.pk %}">
+                  {{ opp.company }}
+                </a>
+              </td>
+              <td>{{ opp.role }}</td>
+              <td class="muted">{{ opp.eligibility|default:"Not specified" }}</td>
+              <td>
+                <div>{{ opp.deadline }}</div>
+                <div class="muted small">{{ opp.days_left }} days left</div>
+              </td>
+              <td>
+                {% if opp.link %}
+                  <a class="link" href="{{ opp.link }}" target="_blank" rel="noopener noreferrer">
+                    Apply
+                  </a>
+                {% else %}
+                  <span class="muted">N/A</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="badge badge-{{ opp.severity }}">
+                  {% if opp.days_left < 0 %}
+                    Closed
+                  {% elif opp.days_left < 3 %}
+                    Urgent
+                  {% elif opp.days_left <= 7 %}
+                    Soon
+                  {% else %}
+                    Open
+                  {% endif %}
+                </span>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="muted center">No opportunities yet.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}
